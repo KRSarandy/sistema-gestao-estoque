@@ -1,40 +1,53 @@
 # Sistema de Gestão de Estoque
 
-Sistema em Python para **controle de inventário** com cadastro de produtos, registro de **entrada/saída** e relatório de baixo estoque, usando **MySQL** como banco de dados.
+Sistema completo de controle de estoque integrado ao **MySQL**, com gerenciamento de **produtos**, **fornecedores** e registro de **entradas** e **saídas** de mercadorias.
 
 ## 🛠️ Tecnologias
 
-- Python 3
-- MySQL 8
+- **Python 3**
+- **MySQL 8**
 - `mysql-connector-python`
 
-## 📁 Estrutura
+## 🗄️ Modelagem do Banco de Dados
+
+O banco `gestao_estoque` é formado por 4 tabelas:
 
 ```
-sistema-gestao-estoque/
-├── estoque.py        # Aplicação principal (CLI)
-├── schema.sql        # Script de criação do banco e tabelas
-├── requirements.txt  # Dependências
-└── README.md
+fornecedores 1 ──── N produtos 1 ──── N entradas
+                    └────── 1 ──── N saidas
 ```
+
+| Tabela | Descrição |
+| ------ | --------- |
+| `fornecedores` | Dados dos fornecedores (nome, CNPJ, contato) |
+| `produtos` | Itens em estoque com preço de custo/venda e vínculo com fornecedor |
+| `entradas` | Movimentações de reposição (aumenta o estoque) |
+| `saidas` | Movimentações de venda/uso (diminui o estoque) |
+
+**Relacionamentos:**
+- `produtos.fornecedor_id` → `fornecedores.id` (ON DELETE SET NULL)
+- `entradas.produto_id` → `produtos.id` (ON DELETE CASCADE)
+- `saidas.produto_id` → `produtos.id` (ON DELETE CASCADE)
+
+O `schema.sql` cria o banco, as tabelas, índices de busca e dados de exemplo.
 
 ## 🚀 Como executar
 
-### 1. Instale as dependências
-
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Crie o banco de dados
+### 1. Crie o banco de dados
 
 ```bash
 mysql -u root -p < schema.sql
 ```
 
+### 2. Instale a dependência
+
+```bash
+pip install mysql-connector-python
+```
+
 ### 3. Configure a conexão (opcional)
 
-Por padrão o sistema usa `localhost`, usuário `root`, senha vazia e banco `gestao_estoque`. Para personalizar, use variáveis de ambiente:
+Padrões: `localhost`, usuário `root`, senha vazia, banco `gestao_estoque`.
 
 ```bash
 export DB_HOST=localhost
@@ -49,21 +62,31 @@ export DB_NAME=gestao_estoque
 python3 estoque.py
 ```
 
-> Se o banco ainda não existir, o sistema cria as tabelas automaticamente na primeira execução.
+> Se o banco ainda não existir, o próprio `estoque.py` cria as tabelas automaticamente.
 
 ## ✨ Funcionalidades
 
-| Opção | Descrição |
-| ----- | --------- |
-| 1 | Adicionar produto |
+| Opção | Ação |
+| ----- | ---- |
+| 1 | Cadastrar produto |
 | 2 | Listar produtos |
-| 3 | Buscar produto por nome/categoria |
+| 3 | Buscar produto |
 | 4 | Atualizar produto |
-| 5 | Remover produto |
-| 6 | Registrar movimentação (entrada/saída) |
-| 7 | Ver últimas movimentações |
+| 5 | Deletar produto |
+| 6 | Registrar entrada (aumenta estoque) |
+| 7 | Registrar saída (diminui estoque) |
 | 8 | Relatório de baixo estoque |
+| 9 | Cadastrar fornecedor |
 | 0 | Sair |
+
+## 📁 Estrutura
+
+```
+gestao-estoque/
+├── schema.sql       # Script de criação do banco (modelagem completa)
+├── estoque.py       # CRUD completo integrado ao MySQL
+└── README.md
+```
 
 ---
 
